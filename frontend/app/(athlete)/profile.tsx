@@ -29,7 +29,7 @@ export default function ProfileScreen() {
                     <Ionicons name="chevron-back" size={wp('7%')} color={Colors.textPrimary} />
                 </Pressable>
                 <Text style={styles.headerTitle}>Mi Perfil</Text>
-                <View style={{ width: wp('7%') }} /> {/* Spacer to center title */}
+                <View style={{ width: wp('7%') }} />
             </Animated.View>
 
             <ScrollView

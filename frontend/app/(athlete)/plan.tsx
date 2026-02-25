@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, ScrollView, Pressable, Modal, Alert } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
@@ -64,6 +64,7 @@ const fmtTime = (totalSec: number) => {
 };
 
 export default function PlanScreen() {
+  const insets = useSafeAreaInsets();
   const today = new Date();
   const weekStart = startOfWeek(today, { weekStartsOn: 1 });
   const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
@@ -174,7 +175,7 @@ export default function PlanScreen() {
   };
 
   return (
-    <SafeAreaView style={st.container} edges={['top']}>
+    <View style={[st.container, { paddingTop: insets.top }]}>
       {/* ═ HEADER ═ */}
       <Animated.View entering={FadeIn.duration(400)} style={st.header}>
         <Text style={st.headerTitle}>Mi Plan</Text>
@@ -341,8 +342,8 @@ export default function PlanScreen() {
       {/* ══ GPS TRACKING MODAL ══ */}
       {/* ══════════════════════════════════════════════ */}
       <Modal visible={tracking} animationType="slide" transparent={false}>
-        <SafeAreaView style={st.trackContainer} edges={['top', 'bottom']}>
-          <View style={st.trackHeader}>
+        <View style={st.trackContainer}>
+          <View style={[st.trackHeader, { paddingTop: insets.top + hp(2) }]}>
             <View style={st.trackLive}>
               <View style={st.trackLiveDot} />
               <Text style={st.trackLiveTxt}>EN VIVO</Text>
@@ -414,9 +415,9 @@ export default function PlanScreen() {
             </Pressable>
             <Text style={st.stopLabel}>{phases.length > 1 && currentPhase === phases.length - 1 ? 'Finalizar Sesión' : 'Detener'}</Text>
           </View>
-        </SafeAreaView>
+        </View>
       </Modal>
-    </SafeAreaView>
+    </View>
   );
 }
 

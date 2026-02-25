@@ -84,16 +84,16 @@ export const BorderRadius = {
 };
 
 export const Typography = {
-  // Font sizes
-  xs: RFValue(11),
-  sm: RFValue(13),
-  md: RFValue(15),
-  lg: RFValue(17),
-  xl: RFValue(20),
-  xxl: RFValue(28),
-  xxxl: RFValue(36),
-  display: RFValue(48),
-  hero: RFValue(56),
+  // Font sizes (Reduced ~30%)
+  xs: RFValue(8),
+  sm: RFValue(9),
+  md: RFValue(11),
+  lg: RFValue(12),
+  xl: RFValue(14),
+  xxl: RFValue(20),
+  xxxl: RFValue(25),
+  display: RFValue(34),
+  hero: RFValue(39),
 
   // Font weights
   regular: '400' as const,

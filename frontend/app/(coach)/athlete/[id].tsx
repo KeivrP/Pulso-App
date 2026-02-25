@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { View, Text, StyleSheet, ScrollView, Pressable, Modal, TextInput } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Pressable, Modal, TextInput, TouchableWithoutFeedback } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -264,227 +264,229 @@ export default function AthleteProfileScreen() {
       {/* ═══════════════════════════════════════════════ */}
       <Modal visible={!!selectedSession} animationType="slide" transparent onRequestClose={() => setSelectedSession(null)}>
         <Pressable style={st.overlay} onPress={() => setSelectedSession(null)}>
-          <View style={st.detailSheet} onStartShouldSetResponder={() => true}>
-            <View style={st.handle} />
+          <TouchableWithoutFeedback>
+            <View style={st.detailSheet}>
+              <View style={st.handle} />
 
-            {selectedSession && (
-              <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={st.detailScroll}>
-                {/* ── HEADER ── */}
-                <View style={st.detailHeader}>
-                  <View style={{ flex: 1 }}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginBottom: Spacing.xs }}>
-                      <View style={[st.typeBadge, { backgroundColor: typeColor(selectedSession.type) }]}>
-                        <Ionicons name={typeIcon(selectedSession.type)} size={wp(3)} color="#000" />
-                        <Text style={st.typeBadgeTxt}>{selectedSession.type.toUpperCase()}</Text>
-                      </View>
-                      {selectedSession.rpe && (
-                        <View style={[st.rpeBadge, { backgroundColor: `${getRPEColor(selectedSession.rpe)}20` }]}>
-                          <Text style={[st.rpeText, { color: getRPEColor(selectedSession.rpe) }]}>RPE {selectedSession.rpe}</Text>
+              {selectedSession && (
+                <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={st.detailScroll}>
+                  {/* ── HEADER ── */}
+                  <View style={st.detailHeader}>
+                    <View style={{ flex: 1 }}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginBottom: Spacing.xs }}>
+                        <View style={[st.typeBadge, { backgroundColor: typeColor(selectedSession.type) }]}>
+                          <Ionicons name={typeIcon(selectedSession.type)} size={wp(3)} color="#000" />
+                          <Text style={st.typeBadgeTxt}>{selectedSession.type.toUpperCase()}</Text>
                         </View>
-                      )}
+                        {selectedSession.rpe && (
+                          <View style={[st.rpeBadge, { backgroundColor: `${getRPEColor(selectedSession.rpe)}20` }]}>
+                            <Text style={[st.rpeText, { color: getRPEColor(selectedSession.rpe) }]}>RPE {selectedSession.rpe}</Text>
+                          </View>
+                        )}
+                      </View>
+                      <Text style={st.detailTitle}>{selectedSession.title}</Text>
+                      <Text style={st.detailDate}>
+                        {new Date(selectedSession.date).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}
+                      </Text>
                     </View>
-                    <Text style={st.detailTitle}>{selectedSession.title}</Text>
-                    <Text style={st.detailDate}>
-                      {new Date(selectedSession.date).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}
-                    </Text>
+                    <Pressable onPress={() => setSelectedSession(null)} style={st.closeBtn}>
+                      <Ionicons name="close" size={wp(6)} color={Colors.textMuted} />
+                    </Pressable>
                   </View>
-                  <Pressable onPress={() => setSelectedSession(null)} style={st.closeBtn}>
-                    <Ionicons name="close" size={wp(6)} color={Colors.textMuted} />
-                  </Pressable>
-                </View>
 
-                {/* ── METRIC ROW ── */}
-                <View style={st.metricRow}>
-                  <View style={st.metricBox}>
-                    <Text style={st.metricValue}>{selectedSession.actualDistance || selectedSession.distance}</Text>
-                    <Text style={st.metricLabel}>Distancia</Text>
+                  {/* ── METRIC ROW ── */}
+                  <View style={st.metricRow}>
+                    <View style={st.metricBox}>
+                      <Text style={st.metricValue}>{selectedSession.actualDistance || selectedSession.distance}</Text>
+                      <Text style={st.metricLabel}>Distancia</Text>
+                    </View>
+                    <View style={st.metricBox}>
+                      <Text style={st.metricValue}>{selectedSession.actualTime || selectedSession.duration}</Text>
+                      <Text style={st.metricLabel}>Tiempo</Text>
+                    </View>
+                    <View style={st.metricBox}>
+                      <Text style={[st.metricValue, { color: Colors.primary }]}>{selectedSession.avgPace || '-'}</Text>
+                      <Text style={st.metricLabel}>Ritmo /km</Text>
+                    </View>
+                    <View style={st.metricBox}>
+                      <Text style={[st.metricValue, { color: Colors.error }]}>{selectedSession.avgHR || '-'}</Text>
+                      <Text style={st.metricLabel}>FC Prom</Text>
+                    </View>
                   </View>
-                  <View style={st.metricBox}>
-                    <Text style={st.metricValue}>{selectedSession.actualTime || selectedSession.duration}</Text>
-                    <Text style={st.metricLabel}>Tiempo</Text>
-                  </View>
-                  <View style={st.metricBox}>
-                    <Text style={[st.metricValue, { color: Colors.primary }]}>{selectedSession.avgPace || '-'}</Text>
-                    <Text style={st.metricLabel}>Ritmo /km</Text>
-                  </View>
-                  <View style={st.metricBox}>
-                    <Text style={[st.metricValue, { color: Colors.error }]}>{selectedSession.avgHR || '-'}</Text>
-                    <Text style={st.metricLabel}>FC Prom</Text>
-                  </View>
-                </View>
 
-                {/* ── EXTRA STATS ── */}
-                <View style={st.extraRow}>
-                  {selectedSession.maxHR && (
-                    <View style={st.extraItem}>
-                      <Ionicons name="heart" size={wp(3.5)} color={Colors.error} />
-                      <Text style={st.extraValue}>{selectedSession.maxHR}</Text>
-                      <Text style={st.extraLabel}>FC Max</Text>
-                    </View>
-                  )}
-                  {selectedSession.cadence && (
-                    <View style={st.extraItem}>
-                      <Ionicons name="footsteps" size={wp(3.5)} color={Colors.info} />
-                      <Text style={st.extraValue}>{selectedSession.cadence}</Text>
-                      <Text style={st.extraLabel}>Cadencia</Text>
-                    </View>
-                  )}
-                  {selectedSession.calories && (
-                    <View style={st.extraItem}>
-                      <Ionicons name="flame" size={wp(3.5)} color={Colors.warning} />
-                      <Text style={st.extraValue}>{selectedSession.calories}</Text>
-                      <Text style={st.extraLabel}>kcal</Text>
-                    </View>
-                  )}
-                  {selectedSession.elevationGain != null && (
-                    <View style={st.extraItem}>
-                      <Ionicons name="trending-up" size={wp(3.5)} color={Colors.success} />
-                      <Text style={st.extraValue}>{selectedSession.elevationGain}m</Text>
-                      <Text style={st.extraLabel}>Desnivel</Text>
-                    </View>
-                  )}
-                </View>
+                  {/* ── EXTRA STATS ── */}
+                  <View style={st.extraRow}>
+                    {selectedSession.maxHR && (
+                      <View style={st.extraItem}>
+                        <Ionicons name="heart" size={wp(3.5)} color={Colors.error} />
+                        <Text style={st.extraValue}>{selectedSession.maxHR}</Text>
+                        <Text style={st.extraLabel}>FC Max</Text>
+                      </View>
+                    )}
+                    {selectedSession.cadence && (
+                      <View style={st.extraItem}>
+                        <Ionicons name="footsteps" size={wp(3.5)} color={Colors.info} />
+                        <Text style={st.extraValue}>{selectedSession.cadence}</Text>
+                        <Text style={st.extraLabel}>Cadencia</Text>
+                      </View>
+                    )}
+                    {selectedSession.calories && (
+                      <View style={st.extraItem}>
+                        <Ionicons name="flame" size={wp(3.5)} color={Colors.warning} />
+                        <Text style={st.extraValue}>{selectedSession.calories}</Text>
+                        <Text style={st.extraLabel}>kcal</Text>
+                      </View>
+                    )}
+                    {selectedSession.elevationGain != null && (
+                      <View style={st.extraItem}>
+                        <Ionicons name="trending-up" size={wp(3.5)} color={Colors.success} />
+                        <Text style={st.extraValue}>{selectedSession.elevationGain}m</Text>
+                        <Text style={st.extraLabel}>Desnivel</Text>
+                      </View>
+                    )}
+                  </View>
 
-                {/* ── PACE CHART ── */}
-                {selectedSession.splits && selectedSession.splits.length > 0 && (
-                  <View style={st.chartSection}>
-                    <Text style={st.chartTitle}>
-                      <Ionicons name="speedometer" size={RFValue(14)} color={Colors.primary} /> Ritmo por Kilómetro
-                    </Text>
-                    <View style={st.chartContainer}>
+                  {/* ── PACE CHART ── */}
+                  {selectedSession.splits && selectedSession.splits.length > 0 && (
+                    <View style={st.chartSection}>
+                      <Text style={st.chartTitle}>
+                        <Ionicons name="speedometer" size={RFValue(14)} color={Colors.primary} /> Ritmo por Kilómetro
+                      </Text>
+                      <View style={st.chartContainer}>
+                        {selectedSession.splits.map((split, i) => {
+                          const seconds = paceToSeconds(split.pace);
+                          // Invert: faster pace = taller bar
+                          const range = paceBounds.max - paceBounds.min || 1;
+                          const heightPct = ((paceBounds.max - seconds) / range) * 60 + 30; // 30-90%
+                          const zone = selectedSession.maxHR ? hrZone(split.hr, selectedSession.maxHR) : 1;
+                          return (
+                            <View key={i} style={st.barWrap}>
+                              <Text style={st.barPace}>{split.pace}</Text>
+                              <View style={[st.bar, { height: `${heightPct}%`, backgroundColor: ZONE_COLORS[zone] }]} />
+                              <Text style={st.barLabel}>{split.km}</Text>
+                            </View>
+                          );
+                        })}
+                      </View>
+                    </View>
+                  )}
+
+                  {/* ── HR ZONE DISTRIBUTION ── */}
+                  {zoneDistribution && (
+                    <View style={st.chartSection}>
+                      <Text style={st.chartTitle}>
+                        <Ionicons name="heart" size={RFValue(14)} color={Colors.error} /> Distribución Zonas FC
+                      </Text>
+                      <View style={st.zoneBarContainer}>
+                        {zoneDistribution.map((pct, i) => (
+                          pct > 0 ? (
+                            <View key={i} style={[st.zoneSegment, { flex: pct, backgroundColor: ZONE_COLORS[i] }]}>
+                              {pct >= 15 && <Text style={st.zoneSegTxt}>{ZONE_LABELS[i]}</Text>}
+                            </View>
+                          ) : null
+                        ))}
+                      </View>
+                      <View style={st.zoneLegend}>
+                        {zoneDistribution.map((pct, i) => (
+                          <View key={i} style={st.zoneLegendItem}>
+                            <View style={[st.zoneLegendDot, { backgroundColor: ZONE_COLORS[i] }]} />
+                            <Text style={st.zoneLegendTxt}>{ZONE_LABELS[i]} {pct}%</Text>
+                          </View>
+                        ))}
+                      </View>
+                    </View>
+                  )}
+
+                  {/* ── SPLITS TABLE ── */}
+                  {selectedSession.splits && selectedSession.splits.length > 0 && (
+                    <View style={st.chartSection}>
+                      <Text style={st.chartTitle}>
+                        <Ionicons name="list" size={RFValue(14)} color={Colors.textSecondary} /> Parciales
+                      </Text>
+                      {/* Table Header */}
+                      <View style={st.splitsHeaderRow}>
+                        <Text style={[st.splitsHeaderCell, { flex: 0.8 }]}>Km</Text>
+                        <Text style={[st.splitsHeaderCell, { flex: 1 }]}>Ritmo</Text>
+                        <Text style={[st.splitsHeaderCell, { flex: 1 }]}>FC</Text>
+                        <Text style={[st.splitsHeaderCell, { flex: 1 }]}>Elev.</Text>
+                      </View>
                       {selectedSession.splits.map((split, i) => {
-                        const seconds = paceToSeconds(split.pace);
-                        // Invert: faster pace = taller bar
-                        const range = paceBounds.max - paceBounds.min || 1;
-                        const heightPct = ((paceBounds.max - seconds) / range) * 60 + 30; // 30-90%
                         const zone = selectedSession.maxHR ? hrZone(split.hr, selectedSession.maxHR) : 1;
                         return (
-                          <View key={i} style={st.barWrap}>
-                            <Text style={st.barPace}>{split.pace}</Text>
-                            <View style={[st.bar, { height: `${heightPct}%`, backgroundColor: ZONE_COLORS[zone] }]} />
-                            <Text style={st.barLabel}>{split.km}</Text>
+                          <View key={i} style={[st.splitsRow, i % 2 === 0 && st.splitsRowAlt]}>
+                            <Text style={[st.splitsCell, { flex: 0.8, fontWeight: Typography.bold }]}>{split.km}</Text>
+                            <Text style={[st.splitsCell, { flex: 1, color: ZONE_COLORS[zone] }]}>{split.pace}</Text>
+                            <Text style={[st.splitsCell, { flex: 1, color: ZONE_COLORS[zone] }]}>{split.hr}</Text>
+                            <Text style={[st.splitsCell, { flex: 1 }]}>
+                              {split.elevation != null ? `${split.elevation > 0 ? '+' : ''}${split.elevation}m` : '-'}
+                            </Text>
                           </View>
                         );
                       })}
                     </View>
-                  </View>
-                )}
+                  )}
 
-                {/* ── HR ZONE DISTRIBUTION ── */}
-                {zoneDistribution && (
-                  <View style={st.chartSection}>
-                    <Text style={st.chartTitle}>
-                      <Ionicons name="heart" size={RFValue(14)} color={Colors.error} /> Distribución Zonas FC
-                    </Text>
-                    <View style={st.zoneBarContainer}>
-                      {zoneDistribution.map((pct, i) => (
-                        pct > 0 ? (
-                          <View key={i} style={[st.zoneSegment, { flex: pct, backgroundColor: ZONE_COLORS[i] }]}>
-                            {pct >= 15 && <Text style={st.zoneSegTxt}>{ZONE_LABELS[i]}</Text>}
-                          </View>
-                        ) : null
-                      ))}
+                  {/* ── NOTE ── */}
+                  {selectedSession.note && (
+                    <View style={st.detailNoteCard}>
+                      <Ionicons name="chatbubble" size={wp(4)} color={Colors.warning} />
+                      <Text style={st.detailNoteText}>&quot;{selectedSession.note}&quot;</Text>
                     </View>
-                    <View style={st.zoneLegend}>
-                      {zoneDistribution.map((pct, i) => (
-                        <View key={i} style={st.zoneLegendItem}>
-                          <View style={[st.zoneLegendDot, { backgroundColor: ZONE_COLORS[i] }]} />
-                          <Text style={st.zoneLegendTxt}>{ZONE_LABELS[i]} {pct}%</Text>
-                        </View>
-                      ))}
+                  )}
+
+                  {/* ── COACH COMMENT ── */}
+                  <View style={st.commentSection}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginBottom: Spacing.sm }}>
+                      <Ionicons name="create" size={wp(4)} color={Colors.coach} />
+                      <Text style={st.commentTitle}>Comentario del Coach</Text>
+                    </View>
+
+                    {/* Previous comments */}
+                    {(coachComments[selectedSession.id] || []).map((c, i) => (
+                      <View key={i} style={st.commentBubble}>
+                        <Text style={st.commentBubbleTxt}>{c}</Text>
+                        <Text style={st.commentTime}>Ahora</Text>
+                      </View>
+                    ))}
+
+                    {/* Input */}
+                    <View style={st.commentInputRow}>
+                      <TextInput
+                        style={st.commentInput}
+                        value={commentDraft}
+                        onChangeText={setCommentDraft}
+                        placeholder="Escribe una corrección o feedback..."
+                        placeholderTextColor={Colors.textMuted}
+                        multiline
+                        maxLength={300}
+                      />
+                      <Pressable
+                        style={[st.commentSendBtn, !commentDraft.trim() && { opacity: 0.4 }]}
+                        disabled={!commentDraft.trim()}
+                        onPress={() => {
+                          if (!commentDraft.trim() || !selectedSession) return;
+                          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                          setCoachComments(prev => ({
+                            ...prev,
+                            [selectedSession.id]: [...(prev[selectedSession.id] || []), commentDraft.trim()],
+                          }));
+                          setCommentDraft('');
+                        }}
+                      >
+                        <Ionicons name="send" size={wp(5)} color="#000" />
+                      </Pressable>
                     </View>
                   </View>
-                )}
 
-                {/* ── SPLITS TABLE ── */}
-                {selectedSession.splits && selectedSession.splits.length > 0 && (
-                  <View style={st.chartSection}>
-                    <Text style={st.chartTitle}>
-                      <Ionicons name="list" size={RFValue(14)} color={Colors.textSecondary} /> Parciales
-                    </Text>
-                    {/* Table Header */}
-                    <View style={st.splitsHeaderRow}>
-                      <Text style={[st.splitsHeaderCell, { flex: 0.8 }]}>Km</Text>
-                      <Text style={[st.splitsHeaderCell, { flex: 1 }]}>Ritmo</Text>
-                      <Text style={[st.splitsHeaderCell, { flex: 1 }]}>FC</Text>
-                      <Text style={[st.splitsHeaderCell, { flex: 1 }]}>Elev.</Text>
-                    </View>
-                    {selectedSession.splits.map((split, i) => {
-                      const zone = selectedSession.maxHR ? hrZone(split.hr, selectedSession.maxHR) : 1;
-                      return (
-                        <View key={i} style={[st.splitsRow, i % 2 === 0 && st.splitsRowAlt]}>
-                          <Text style={[st.splitsCell, { flex: 0.8, fontWeight: Typography.bold }]}>{split.km}</Text>
-                          <Text style={[st.splitsCell, { flex: 1, color: ZONE_COLORS[zone] }]}>{split.pace}</Text>
-                          <Text style={[st.splitsCell, { flex: 1, color: ZONE_COLORS[zone] }]}>{split.hr}</Text>
-                          <Text style={[st.splitsCell, { flex: 1 }]}>
-                            {split.elevation != null ? `${split.elevation > 0 ? '+' : ''}${split.elevation}m` : '-'}
-                          </Text>
-                        </View>
-                      );
-                    })}
+                  {/* ── COACH ACTIONS ── */}
+                  <View style={st.coachActions}>
+                    <GlassButton title="Enviar Top 🎉" onPress={() => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); }} variant="secondary" icon={<Ionicons name="thumbs-up" size={wp(4)} color={Colors.success} />} style={{ flex: 1 }} />
+                    <GlassButton title="Ajustar Plan" onPress={() => { setSelectedSession(null); router.push('/(coach)/planner'); }} variant="secondary" icon={<Ionicons name="create-outline" size={wp(4)} color={Colors.warning} />} style={{ flex: 1 }} />
                   </View>
-                )}
-
-                {/* ── NOTE ── */}
-                {selectedSession.note && (
-                  <View style={st.detailNoteCard}>
-                    <Ionicons name="chatbubble" size={wp(4)} color={Colors.warning} />
-                    <Text style={st.detailNoteText}>&quot;{selectedSession.note}&quot;</Text>
-                  </View>
-                )}
-
-                {/* ── COACH COMMENT ── */}
-                <View style={st.commentSection}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginBottom: Spacing.sm }}>
-                    <Ionicons name="create" size={wp(4)} color={Colors.coach} />
-                    <Text style={st.commentTitle}>Comentario del Coach</Text>
-                  </View>
-
-                  {/* Previous comments */}
-                  {(coachComments[selectedSession.id] || []).map((c, i) => (
-                    <View key={i} style={st.commentBubble}>
-                      <Text style={st.commentBubbleTxt}>{c}</Text>
-                      <Text style={st.commentTime}>Ahora</Text>
-                    </View>
-                  ))}
-
-                  {/* Input */}
-                  <View style={st.commentInputRow}>
-                    <TextInput
-                      style={st.commentInput}
-                      value={commentDraft}
-                      onChangeText={setCommentDraft}
-                      placeholder="Escribe una corrección o feedback..."
-                      placeholderTextColor={Colors.textMuted}
-                      multiline
-                      maxLength={300}
-                    />
-                    <Pressable
-                      style={[st.commentSendBtn, !commentDraft.trim() && { opacity: 0.4 }]}
-                      disabled={!commentDraft.trim()}
-                      onPress={() => {
-                        if (!commentDraft.trim() || !selectedSession) return;
-                        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-                        setCoachComments(prev => ({
-                          ...prev,
-                          [selectedSession.id]: [...(prev[selectedSession.id] || []), commentDraft.trim()],
-                        }));
-                        setCommentDraft('');
-                      }}
-                    >
-                      <Ionicons name="send" size={wp(5)} color="#000" />
-                    </Pressable>
-                  </View>
-                </View>
-
-                {/* ── COACH ACTIONS ── */}
-                <View style={st.coachActions}>
-                  <GlassButton title="Enviar Top 🎉" onPress={() => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); }} variant="secondary" icon={<Ionicons name="thumbs-up" size={wp(4)} color={Colors.success} />} style={{ flex: 1 }} />
-                  <GlassButton title="Ajustar Plan" onPress={() => { setSelectedSession(null); router.push('/(coach)/planner'); }} variant="secondary" icon={<Ionicons name="create-outline" size={wp(4)} color={Colors.warning} />} style={{ flex: 1 }} />
-                </View>
-              </ScrollView>
-            )}
-          </View>
+                </ScrollView>
+              )}
+            </View>
+          </TouchableWithoutFeedback>
         </Pressable>
       </Modal>
 

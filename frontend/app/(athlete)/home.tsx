@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, ScrollView, Pressable, Platform, Modal, TextInput, KeyboardAvoidingView, Alert } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
@@ -16,6 +16,7 @@ import { mockSessions, currentAthlete, mockNotifications } from '../../constants
 import { useStore } from '../../store/useStore';
 
 export default function HomeScreen() {
+  const insets = useSafeAreaInsets();
   // Registration Form State
   const [showRegisterModal, setShowRegisterModal] = useState(false);
   const [selectedRPE, setSelectedRPE] = useState<number | null>(null);
@@ -197,11 +198,11 @@ export default function HomeScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
+    <View style={[styles.container, { paddingTop: insets.top }]}>
       <ScrollView
         style={styles.scrollView}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: hp(14) + insets.bottom }]}
       >
         {/* Header */}
         <Animated.View entering={FadeIn.duration(400)} style={styles.header}>
@@ -575,9 +576,9 @@ export default function HomeScreen() {
 
       {/* ═══ GPS TRACKING MODAL ═══ */}
       <Modal visible={tracking} animationType="slide" transparent={false}>
-        <SafeAreaView style={styles.trackContainer} edges={['top', 'bottom']}>
+        <View style={styles.trackContainer}>
           {/* Header */}
-          <View style={styles.trackHeader}>
+          <View style={[styles.trackHeader, { paddingTop: insets.top + hp(2) }]}>
             <View style={styles.trackLive}>
               <View style={styles.trackLiveDot} />
               <Text style={styles.trackLiveTxt}>EN VIVO</Text>
@@ -659,9 +660,9 @@ export default function HomeScreen() {
               </Text>
             </Pressable>
           </View>
-        </SafeAreaView>
+        </View>
       </Modal>
-    </SafeAreaView >
+    </View >
   );
 }
 
