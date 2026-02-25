@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, ViewStyle, Image } from 'react-native';
 import { Colors, BorderRadius, Typography } from '../../constants/theme';
 import { LinearGradient } from 'expo-linear-gradient';
+import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
 
 interface AvatarProps {
   initials: string;
@@ -21,10 +22,10 @@ export const Avatar: React.FC<AvatarProps> = ({
   status,
 }) => {
   const sizeStyles = {
-    small: { width: 32, height: 32, fontSize: Typography.xs },
-    medium: { width: 48, height: 48, fontSize: Typography.md },
-    large: { width: 64, height: 64, fontSize: Typography.xl },
-    xlarge: { width: 96, height: 96, fontSize: Typography.xxxl },
+    small: { width: wp(8), height: wp(8), fontSize: Typography.xs },
+    medium: { width: wp(12), height: wp(12), fontSize: Typography.md },
+    large: { width: wp(16), height: wp(16), fontSize: Typography.xl },
+    xlarge: { width: wp(24), height: wp(24), fontSize: Typography.xxxl },
   };
 
   const getGradient = (): [string, string] => {
@@ -95,14 +96,14 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 0,
     right: 0,
-    width: 14,
-    height: 14,
+    width: wp(3.5),
+    height: wp(3.5),
     borderRadius: BorderRadius.full,
     borderWidth: 2,
     borderColor: Colors.background,
   },
   statusDotSmall: {
-    width: 10,
-    height: 10,
+    width: wp(2.5),
+    height: wp(2.5),
   },
 });

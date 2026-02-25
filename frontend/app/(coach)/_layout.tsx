@@ -4,6 +4,8 @@ import { View, StyleSheet, Platform } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, BorderRadius, Typography } from '../../constants/theme';
+import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import { RFValue } from 'react-native-responsive-fontsize';
 
 export default function CoachLayout() {
   return (
@@ -33,7 +35,7 @@ export default function CoachLayout() {
           title: 'Hoy',
           tabBarIcon: ({ color, focused }) => (
             <View style={[styles.iconWrapper, focused && styles.iconWrapperActive]}>
-              <Ionicons name={focused ? 'flame' : 'flame-outline'} size={22} color={color} />
+              <Ionicons name={focused ? 'flame' : 'flame-outline'} size={wp(5.5)} color={color} />
             </View>
           ),
         }}
@@ -44,7 +46,7 @@ export default function CoachLayout() {
           title: 'Atletas',
           tabBarIcon: ({ color, focused }) => (
             <View style={[styles.iconWrapper, focused && styles.iconWrapperActive]}>
-              <Ionicons name={focused ? 'people' : 'people-outline'} size={22} color={color} />
+              <Ionicons name={focused ? 'people' : 'people-outline'} size={wp(5.5)} color={color} />
             </View>
           ),
         }}
@@ -55,7 +57,7 @@ export default function CoachLayout() {
           title: 'Plan',
           tabBarIcon: ({ color, focused }) => (
             <View style={[styles.iconWrapper, focused && styles.iconWrapperActive]}>
-              <Ionicons name={focused ? 'calendar' : 'calendar-outline'} size={22} color={color} />
+              <Ionicons name={focused ? 'calendar' : 'calendar-outline'} size={wp(5.5)} color={color} />
             </View>
           ),
         }}
@@ -66,7 +68,7 @@ export default function CoachLayout() {
           title: 'Plantillas',
           tabBarIcon: ({ color, focused }) => (
             <View style={[styles.iconWrapper, focused && styles.iconWrapperActive]}>
-              <Ionicons name={focused ? 'documents' : 'documents-outline'} size={22} color={color} />
+              <Ionicons name={focused ? 'documents' : 'documents-outline'} size={wp(5.5)} color={color} />
             </View>
           ),
         }}
@@ -116,7 +118,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.tabBarBg,
   },
   tabBarLabel: {
-    fontSize: 10,
+    fontSize: RFValue(10),
     fontWeight: '500',
     marginTop: 2,
   },
@@ -126,9 +128,9 @@ const styles = StyleSheet.create({
   iconWrapper: {
     alignItems: 'center',
     justifyContent: 'center',
-    width: 44,
-    height: 28,
-    borderRadius: 14,
+    width: wp(11),
+    height: wp(7),
+    borderRadius: wp(3.5),
   },
   iconWrapperActive: {
     backgroundColor: Colors.primaryLight,

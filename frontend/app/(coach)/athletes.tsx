@@ -8,6 +8,7 @@ import * as Haptics from 'expo-haptics';
 import { Colors, Spacing, BorderRadius, Typography } from '../../constants/theme';
 import { GlassCard, Avatar, Chip } from '../../components/ui';
 import { mockAthletes, Athlete } from '../../constants/mockData';
+import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
 
 type FilterType = 'all' | 'active' | 'injured' | 'vacation';
 
@@ -61,7 +62,7 @@ export default function AthletesScreen() {
             <Text style={styles.athleteName}>{item.name}</Text>
             <Text style={styles.athleteMeta}>{item.group} · {item.goal}</Text>
           </View>
-          <Ionicons name="chevron-forward" size={20} color={Colors.textMuted} />
+          <Ionicons name="chevron-forward" size={wp(5)} color={Colors.textMuted} />
         </View>
         
         {/* Compliance Bar */}
@@ -99,7 +100,7 @@ export default function AthletesScreen() {
       <Animated.View entering={FadeInDown.delay(100).duration(400)} style={styles.searchContainer}>
         <GlassCard style={styles.searchCard} noPadding>
           <View style={styles.searchInner}>
-            <Ionicons name="search" size={20} color={Colors.textMuted} />
+            <Ionicons name="search" size={wp(5)} color={Colors.textMuted} />
             <TextInput
               style={styles.searchInput}
               placeholder="Buscar atleta..."
@@ -109,7 +110,7 @@ export default function AthletesScreen() {
             />
             {searchQuery.length > 0 && (
               <Pressable onPress={() => setSearchQuery('')}>
-                <Ionicons name="close-circle" size={20} color={Colors.textMuted} />
+                <Ionicons name="close-circle" size={wp(5)} color={Colors.textMuted} />
               </Pressable>
             )}
           </View>
@@ -144,7 +145,7 @@ export default function AthletesScreen() {
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
           <View style={styles.emptyState}>
-            <Ionicons name="people-outline" size={48} color={Colors.textMuted} />
+            <Ionicons name="people-outline" size={wp(12)} color={Colors.textMuted} />
             <Text style={styles.emptyText}>No se encontraron atletas</Text>
           </View>
         }
@@ -192,7 +193,7 @@ const styles = StyleSheet.create({
   },
   listContainer: {
     padding: Spacing.lg,
-    paddingBottom: 120,
+    paddingBottom: hp(15),
   },
   athleteCard: {
     marginBottom: Spacing.md,
@@ -223,7 +224,7 @@ const styles = StyleSheet.create({
   },
   complianceBar: {
     flex: 1,
-    height: 4,
+    height: wp(1),
     backgroundColor: Colors.border,
     borderRadius: BorderRadius.full,
     overflow: 'hidden',
@@ -235,7 +236,7 @@ const styles = StyleSheet.create({
   complianceText: {
     fontSize: Typography.sm,
     fontWeight: Typography.semibold,
-    width: 40,
+    width: wp(10),
     textAlign: 'right',
   },
   emptyState: {

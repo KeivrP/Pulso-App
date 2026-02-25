@@ -8,6 +8,7 @@ import * as Haptics from 'expo-haptics';
 import { Colors, Spacing, BorderRadius, Typography } from '../../constants/theme';
 import { GlassCard, Avatar } from '../../components/ui';
 import { mockAlerts } from '../../constants/mockData';
+import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
 
 export default function AlertsScreen() {
   const handleAlertPress = (alert: typeof mockAlerts[0]) => {
@@ -37,7 +38,7 @@ export default function AlertsScreen() {
       {/* Header */}
       <Animated.View entering={FadeIn.duration(400)} style={styles.header}>
         <Pressable onPress={() => router.back()} style={styles.backButton}>
-          <Ionicons name="chevron-back" size={28} color={Colors.textPrimary} />
+          <Ionicons name="chevron-back" size={wp(7)} color={Colors.textPrimary} />
         </Pressable>
         <Text style={styles.headerTitle}>Alertas del día</Text>
         <View style={styles.badgeContainer}>
@@ -71,7 +72,7 @@ export default function AlertsScreen() {
                   ]}>
                     <Ionicons 
                       name={config.icon as any} 
-                      size={24} 
+                      size={wp(6)} 
                       color={config.color} 
                     />
                   </View>
@@ -142,7 +143,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     padding: Spacing.lg,
-    paddingBottom: 40,
+    paddingBottom: hp(5),
   },
   alertCard: {
     marginBottom: Spacing.md,
@@ -152,8 +153,8 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
   },
   alertIcon: {
-    width: 48,
-    height: 48,
+    width: wp(12),
+    height: wp(12),
     borderRadius: BorderRadius.md,
     alignItems: 'center',
     justifyContent: 'center',

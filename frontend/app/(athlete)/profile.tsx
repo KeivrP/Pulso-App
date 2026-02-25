@@ -133,7 +133,7 @@ export default function ProfileScreen() {
                         {currentAthlete.enrolledRaces.map((race) => (
                             <GlassCard key={race.id} style={styles.card}>
                                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.md }}>
-                                    <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(0, 255, 236, 0.1)', alignItems: 'center', justifyContent: 'center' }}>
+                                    <View style={{ width: wp(11), height: wp(11), borderRadius: wp(5.5), backgroundColor: 'rgba(0, 255, 236, 0.1)', alignItems: 'center', justifyContent: 'center' }}>
                                         <Ionicons name="flag-outline" size={wp('5%')} color={Colors.primary} />
                                     </View>
                                     <View style={{ flex: 1 }}>
@@ -239,7 +239,7 @@ const styles = StyleSheet.create({
         marginTop: Spacing.xs,
     },
     statDivider: {
-        width: 1,
+        width: wp(0.25),
         height: hp('5%'),
         backgroundColor: Colors.border,
     },

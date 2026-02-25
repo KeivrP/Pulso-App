@@ -29,6 +29,13 @@ export interface Athlete {
   }[];
 }
 
+export interface Split {
+  km: number;
+  pace: string;
+  hr: number;
+  elevation?: number;
+}
+
 export interface Session {
   id: string;
   title: string;
@@ -44,6 +51,14 @@ export interface Session {
   actualDistance?: string;
   note?: string;
   date: string;
+  // Garmin/Strava-style fields
+  avgPace?: string;
+  splits?: Split[];
+  avgHR?: number;
+  maxHR?: number;
+  cadence?: number;
+  calories?: number;
+  elevationGain?: number;
 }
 
 export interface DayCompliance {
@@ -208,11 +223,27 @@ export const mockSessions: Session[] = [
     distance: '8km',
     intensity: 'low',
     zone: 'Z2',
-    completed: true, // Always completed for demo
+    completed: true,
     rpe: 5,
     actualTime: '42:15',
     actualDistance: '8km',
-    date: weekDates[0], // Monday
+    date: weekDates[0],
+    avgPace: '5:17',
+    avgHR: 142,
+    maxHR: 156,
+    cadence: 172,
+    calories: 480,
+    elevationGain: 45,
+    splits: [
+      { km: 1, pace: '5:32', hr: 135, elevation: 8 },
+      { km: 2, pace: '5:24', hr: 140, elevation: 5 },
+      { km: 3, pace: '5:18', hr: 143, elevation: -3 },
+      { km: 4, pace: '5:15', hr: 144, elevation: 12 },
+      { km: 5, pace: '5:10', hr: 146, elevation: -6 },
+      { km: 6, pace: '5:12', hr: 145, elevation: 10 },
+      { km: 7, pace: '5:08', hr: 148, elevation: 15 },
+      { km: 8, pace: '5:05', hr: 150, elevation: 4 },
+    ],
   },
   {
     id: '2',
@@ -223,11 +254,30 @@ export const mockSessions: Session[] = [
     distance: '11km',
     intensity: 'high',
     zone: 'Z4',
-    completed: true, // Always completed for demo
+    completed: true,
     rpe: 8,
     actualTime: '55:10',
     actualDistance: '11km',
-    date: weekDates[1], // Tuesday
+    date: weekDates[1],
+    avgPace: '5:01',
+    avgHR: 168,
+    maxHR: 182,
+    cadence: 178,
+    calories: 720,
+    elevationGain: 62,
+    splits: [
+      { km: 1, pace: '5:40', hr: 145, elevation: 4 },
+      { km: 2, pace: '5:15', hr: 155, elevation: 8 },
+      { km: 3, pace: '4:48', hr: 170, elevation: -2 },
+      { km: 4, pace: '4:45', hr: 174, elevation: 6 },
+      { km: 5, pace: '4:42', hr: 176, elevation: 10 },
+      { km: 6, pace: '5:30', hr: 150, elevation: -5 },
+      { km: 7, pace: '4:50', hr: 172, elevation: 8 },
+      { km: 8, pace: '4:44', hr: 178, elevation: 12 },
+      { km: 9, pace: '4:40', hr: 180, elevation: 5 },
+      { km: 10, pace: '4:38', hr: 182, elevation: 10 },
+      { km: 11, pace: '5:18', hr: 155, elevation: 6 },
+    ],
   },
   {
     id: '3',
@@ -238,8 +288,8 @@ export const mockSessions: Session[] = [
     distance: '-',
     intensity: 'low',
     zone: 'Z1',
-    completed: true, // Always completed for demo
-    date: weekDates[2], // Wednesday
+    completed: true,
+    date: weekDates[2],
   },
   {
     id: '4',
@@ -250,12 +300,32 @@ export const mockSessions: Session[] = [
     distance: '12km',
     intensity: 'medium',
     zone: 'Z3',
-    completed: true, // Always completed for demo
+    completed: true,
     rpe: 6,
     actualTime: '58:22',
     actualDistance: '12.1km',
     note: 'Piernas pesadas al inicio, mejoré al km 5',
-    date: weekDates[3], // Thursday
+    date: weekDates[3],
+    avgPace: '4:52',
+    avgHR: 155,
+    maxHR: 172,
+    cadence: 176,
+    calories: 820,
+    elevationGain: 95,
+    splits: [
+      { km: 1, pace: '5:20', hr: 138, elevation: 12 },
+      { km: 2, pace: '5:12', hr: 142, elevation: 8 },
+      { km: 3, pace: '5:05', hr: 148, elevation: -4 },
+      { km: 4, pace: '4:58', hr: 152, elevation: 10 },
+      { km: 5, pace: '4:52', hr: 155, elevation: 6 },
+      { km: 6, pace: '4:48', hr: 158, elevation: 15 },
+      { km: 7, pace: '4:45', hr: 160, elevation: -8 },
+      { km: 8, pace: '4:42', hr: 162, elevation: 12 },
+      { km: 9, pace: '4:38', hr: 165, elevation: 18 },
+      { km: 10, pace: '4:35', hr: 168, elevation: 10 },
+      { km: 11, pace: '4:30', hr: 170, elevation: 8 },
+      { km: 12, pace: '4:25', hr: 172, elevation: 8 },
+    ],
   },
   {
     id: '5',

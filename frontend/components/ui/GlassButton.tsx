@@ -4,6 +4,7 @@ import { BlurView } from 'expo-blur';
 import Animated, { useSharedValue, useAnimatedStyle, withSpring } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { Colors, BorderRadius, Spacing, Typography } from '../../constants/theme';
+import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
 
 interface GlassButtonProps {
   title: string;
@@ -46,9 +47,9 @@ export const GlassButton: React.FC<GlassButtonProps> = ({
   };
 
   const sizeStyles = {
-    small: { height: 40, paddingHorizontal: Spacing.md },
-    medium: { height: 52, paddingHorizontal: Spacing.lg },
-    large: { height: 60, paddingHorizontal: Spacing.xl },
+    small: { height: wp(10), paddingHorizontal: Spacing.md },
+    medium: { height: wp(13), paddingHorizontal: Spacing.lg },
+    large: { height: wp(15), paddingHorizontal: Spacing.xl },
   };
 
   const textSizes = {

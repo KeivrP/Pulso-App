@@ -2,6 +2,7 @@ import React from 'react';
 import { View, StyleSheet, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, BorderRadius } from '../../constants/theme';
+import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
 
 type CellStatus = 'completed' | 'missed' | 'partial' | 'rest' | 'pending';
 
@@ -19,9 +20,9 @@ export const HeatmapCell: React.FC<HeatmapCellProps> = ({
   glow = true,
 }) => {
   const sizeStyles = {
-    small: { width: 24, height: 24 },
-    medium: { width: 32, height: 32 },
-    large: { width: 40, height: 40 },
+    small: { width: wp(6), height: wp(6) },
+    medium: { width: wp(8), height: wp(8) },
+    large: { width: wp(10), height: wp(10) },
   };
   
   const iconSizes = {
@@ -47,7 +48,7 @@ export const HeatmapCell: React.FC<HeatmapCellProps> = ({
       { backgroundColor: config.bg },
       glow && status !== 'pending' && status !== 'rest' && {
         shadowColor: config.bg,
-        shadowOffset: { width: 0, height: 0 },
+        shadowOffset: { width: wp(0), height: wp(0) },
         shadowOpacity: 0.6,
         shadowRadius: 8,
         elevation: 4,

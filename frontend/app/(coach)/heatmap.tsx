@@ -10,6 +10,7 @@ import { Colors, Spacing, BorderRadius, Typography } from '../../constants/theme
 import { GlassCard, Avatar, HeatmapCell, Chip } from '../../components/ui';
 import { mockAthletes, mockWeeklyCompliance, mockAlerts, coach } from '../../constants/mockData';
 import { useStore } from '../../store/useStore';
+import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
 
 const DAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
@@ -40,7 +41,7 @@ export default function HeatmapScreen() {
           </Pressable>
           <Pressable onPress={() => router.push('/(coach)/alerts')} style={styles.alertButton}>
             <View style={styles.alertBadge}>
-              <Ionicons name="notifications" size={24} color={Colors.coach} />
+              <Ionicons name="notifications" size={wp(6)} color={Colors.coach} />
               <View style={styles.alertDot} />
             </View>
           </Pressable>
@@ -51,14 +52,14 @@ export default function HeatmapScreen() {
         <GlassCard style={styles.weekSelector}>
           <View style={styles.weekSelectorContent}>
             <Pressable onPress={() => handleWeekChange('prev')} style={styles.weekArrow}>
-              <Ionicons name="chevron-back" size={24} color={Colors.textSecondary} />
+              <Ionicons name="chevron-back" size={wp(6)} color={Colors.textSecondary} />
             </Pressable>
             <View style={styles.weekInfo}>
               <Text style={styles.weekLabel}>SEMANA</Text>
               <Text style={styles.weekNumber}>{currentWeek}</Text>
             </View>
             <Pressable onPress={() => handleWeekChange('next')} style={styles.weekArrow}>
-              <Ionicons name="chevron-forward" size={24} color={Colors.textSecondary} />
+              <Ionicons name="chevron-forward" size={wp(6)} color={Colors.textSecondary} />
             </Pressable>
           </View>
         </GlassCard>
@@ -131,7 +132,7 @@ export default function HeatmapScreen() {
                 ]}>
                   <Ionicons
                     name={alert.type === 'danger' ? 'alert-circle' : alert.type === 'warning' ? 'warning' : 'trophy'}
-                    size={16}
+                    size={wp(4)}
                     color="#000"
                   />
                 </View>
@@ -188,9 +189,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 0,
     right: 0,
-    width: 8,
-    height: 8,
-    borderRadius: 4,
+    width: wp(2),
+    height: wp(2),
+    borderRadius: wp(1),
     backgroundColor: Colors.error,
   },
   weekSelector: {
@@ -207,9 +208,9 @@ const styles = StyleSheet.create({
     padding: Spacing.sm,
   },
   coachAvatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: wp(10),
+    height: wp(10),
+    borderRadius: wp(5),
   },
   weekInfo: {
     alignItems: 'center',
@@ -229,7 +230,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     padding: Spacing.lg,
-    paddingBottom: 120,
+    paddingBottom: hp(15),
   },
   heatmapCard: {
     marginBottom: Spacing.md,
@@ -249,7 +250,7 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.border,
   },
   athleteNameCol: {
-    width: 100,
+    width: wp(25),
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.xs,
@@ -288,8 +289,8 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
   },
   alertIcon: {
-    width: 32,
-    height: 32,
+    width: wp(8),
+    height: wp(8),
     borderRadius: BorderRadius.sm,
     alignItems: 'center',
     justifyContent: 'center',

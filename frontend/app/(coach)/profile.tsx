@@ -43,7 +43,7 @@ export default function CoachProfileScreen() {
                                 <Ionicons name="chevron-back" size={wp('7%')} color={Colors.textPrimary} />
                             </Pressable>
                             <Text style={styles.headerTitle}>Mi Perfil</Text>
-                            <View style={{ width: wp('7%') }} /> {/* Spacer to center title */}
+                            <View style={{ width: wp('7%') }} />
                         </Animated.View>
 
                         <ScrollView
@@ -228,7 +228,7 @@ const styles = StyleSheet.create({
         marginTop: Spacing.xs,
     },
     statDivider: {
-        width: 1,
+        width: wp(0.25),
         height: hp('5%'),
         backgroundColor: Colors.border,
     },

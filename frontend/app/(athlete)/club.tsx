@@ -10,6 +10,7 @@ import { Colors, Spacing, BorderRadius, Typography } from '../../constants/theme
 import { GlassCard, GlassButton, Avatar } from '../../components/ui';
 import { currentAthlete, coach, club, mockAnnouncements, mockUpcomingRaces } from '../../constants/mockData';
 import { useStore } from '../../store/useStore';
+import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
 
 export default function ClubScreen() {
   const { clearRole } = useStore();
@@ -65,7 +66,7 @@ export default function ClubScreen() {
             >
               {announcement.isPinned && (
                 <View style={styles.pinnedBadge}>
-                  <Ionicons name="pin" size={12} color={Colors.primary} />
+                  <Ionicons name="pin" size={wp(3)} color={Colors.primary} />
                   <Text style={styles.pinnedText}>Destacado</Text>
                 </View>
               )}
@@ -80,13 +81,13 @@ export default function ClubScreen() {
           <GlassCard style={styles.whatsappCard} onPress={handleWhatsAppPress}>
             <View style={styles.whatsappContent}>
               <View style={styles.whatsappIcon}>
-                <Ionicons name="logo-whatsapp" size={28} color="#25D366" />
+                <Ionicons name="logo-whatsapp" size={wp(7)} color="#25D366" />
               </View>
               <View style={styles.whatsappInfo}>
                 <Text style={styles.whatsappTitle}>Grupo WhatsApp del club</Text>
                 <Text style={styles.whatsappSubtitle}>Unirte al grupo principal</Text>
               </View>
-              <Ionicons name="chevron-forward" size={20} color={Colors.textMuted} />
+              <Ionicons name="chevron-forward" size={wp(5)} color={Colors.textMuted} />
             </View>
           </GlassCard>
         </Animated.View>
@@ -113,7 +114,7 @@ export default function ClubScreen() {
           {mockUpcomingRaces.map((race) => (
             <GlassCard key={race.id} style={{ marginBottom: Spacing.md }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.md, marginBottom: Spacing.md }}>
-                <View style={{ width: 48, height: 48, borderRadius: BorderRadius.md, backgroundColor: 'rgba(255, 255, 255, 0.05)', alignItems: 'center', justifyContent: 'center' }}>
+                <View style={{ width: wp(12), height: wp(12), borderRadius: BorderRadius.md, backgroundColor: 'rgba(255, 255, 255, 0.05)', alignItems: 'center', justifyContent: 'center' }}>
                   <Text style={{ fontSize: Typography.lg, fontWeight: Typography.bold, color: Colors.primary }}>{race.distance}</Text>
                 </View>
                 <View style={{ flex: 1 }}>
@@ -126,7 +127,7 @@ export default function ClubScreen() {
                 onPress={() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)}
                 size="small"
                 variant="secondary"
-                icon={<Ionicons name="add-circle-outline" size={18} color={Colors.textPrimary} />}
+                icon={<Ionicons name="add-circle-outline" size={wp(4.5)} color={Colors.textPrimary} />}
               />
             </GlassCard>
           ))}
@@ -138,10 +139,10 @@ export default function ClubScreen() {
           <GlassCard style={styles.settingsCard}>
             <Pressable style={styles.settingsItem} onPress={handleChangeRole}>
               <View style={styles.settingsIcon}>
-                <Ionicons name="swap-horizontal" size={20} color={Colors.primary} />
+                <Ionicons name="swap-horizontal" size={wp(5)} color={Colors.primary} />
               </View>
               <Text style={styles.settingsText}>Cambiar a Entrenador</Text>
-              <Ionicons name="chevron-forward" size={20} color={Colors.textMuted} />
+              <Ionicons name="chevron-forward" size={wp(5)} color={Colors.textMuted} />
             </Pressable>
           </GlassCard>
         </Animated.View> */}
@@ -160,7 +161,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     padding: Spacing.lg,
-    paddingBottom: 120,
+    paddingBottom: hp(15),
   },
   headerCard: {
     borderRadius: BorderRadius.xxl,
@@ -171,8 +172,8 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.xl,
   },
   clubLogo: {
-    width: 80,
-    height: 80,
+    width: wp(20),
+    height: wp(20),
     borderRadius: BorderRadius.xl,
     backgroundColor: 'white', // Changed to white to better support the uploaded logo's background
     alignItems: 'center',
@@ -240,8 +241,8 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
   },
   whatsappIcon: {
-    width: 48,
-    height: 48,
+    width: wp(12),
+    height: wp(12),
     borderRadius: BorderRadius.md,
     backgroundColor: 'rgba(37, 211, 102, 0.15)',
     alignItems: 'center',
@@ -291,8 +292,8 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
   },
   settingsIcon: {
-    width: 36,
-    height: 36,
+    width: wp(9),
+    height: wp(9),
     borderRadius: BorderRadius.md,
     backgroundColor: 'rgba(255, 107, 53, 0.15)',
     alignItems: 'center',

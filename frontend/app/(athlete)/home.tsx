@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, Pressable, Platform, Modal, TextInput, KeyboardAvoidingView } from 'react-native';
+import React, { useState, useEffect, useRef } from 'react';
+import { View, Text, StyleSheet, ScrollView, Pressable, Platform, Modal, TextInput, KeyboardAvoidingView, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -8,6 +8,8 @@ import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
+import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import { RFValue } from 'react-native-responsive-fontsize';
 import { Colors, Spacing, BorderRadius, Typography } from '../../constants/theme';
 import { GlassCard, GlassButton, Chip, Avatar } from '../../components/ui';
 import { mockSessions, currentAthlete, mockNotifications } from '../../constants/mockData';
@@ -16,10 +18,146 @@ import { useStore } from '../../store/useStore';
 export default function HomeScreen() {
   // Registration Form State
   const [showRegisterModal, setShowRegisterModal] = useState(false);
+  const [selectedRPE, setSelectedRPE] = useState<number | null>(null);
   const [sensation, setSensation] = useState<'amazing' | 'good' | 'normal' | 'bad' | 'terrible' | null>(null);
   const [completedTimes, setCompletedTimes] = useState<boolean | null>(null);
   const [reason, setReason] = useState('');
+  const [athleteNote, setAthleteNote] = useState('');
   const [hasPhoto, setHasPhoto] = useState(false);
+  const [sessionRegistered, setSessionRegistered] = useState(false);
+  const [isCanceled, setIsCanceled] = useState(false);
+
+  // GPS Tracking
+  const [tracking, setTracking] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+  const [phaseElapsed, setPhaseElapsed] = useState(0);
+  const [trackDist, setTrackDist] = useState(0);
+  const [currentPhase, setCurrentPhase] = useState(0);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // Build workout phases from session type
+  type Phase = { name: string; icon: string; color: string; type: 'warmup' | 'rep' | 'recovery' | 'cooldown' | 'run' };
+  const buildPhases = (): Phase[] => {
+    const ses = mockSessions.find(s => !s.completed);
+    if (!ses) return [];
+    if (ses.type === 'series') {
+      // Parse reps from title like "Series 400m × 8" or description
+      const repMatch = ses.title.match(/(\d+)\s*$/); // last number = reps
+      const reps = repMatch ? parseInt(repMatch[1]) : 6;
+      const distMatch = ses.title.match(/(\d+)m/);
+      const dist = distMatch ? distMatch[1] + 'm' : '400m';
+      const phases: Phase[] = [{ name: 'Calentamiento', icon: 'flame-outline', color: Colors.warning, type: 'warmup' }];
+      for (let i = 1; i <= reps; i++) {
+        phases.push({ name: `Serie ${i} · ${dist}`, icon: 'flash', color: Colors.error, type: 'rep' });
+        if (i < reps) phases.push({ name: `Recuperación`, icon: 'pause-circle-outline', color: Colors.info, type: 'recovery' });
+      }
+      phases.push({ name: 'Enfriamiento', icon: 'snow-outline', color: Colors.success, type: 'cooldown' });
+      return phases;
+    }
+    if (ses.type === 'umbral') {
+      return [
+        { name: 'Calentamiento', icon: 'flame-outline', color: Colors.warning, type: 'warmup' },
+        { name: 'Tempo / Umbral', icon: 'trending-up', color: Colors.warning, type: 'run' },
+        { name: 'Enfriamiento', icon: 'snow-outline', color: Colors.success, type: 'cooldown' },
+      ];
+    }
+    // rodaje, fondo → single phase
+    return [{ name: 'Corriendo', icon: 'walk', color: Colors.primary, type: 'run' }];
+  };
+  const phases = buildPhases();
+
+  useEffect(() => {
+    if (tracking) {
+      timerRef.current = setInterval(() => {
+        setElapsed(e => e + 1);
+        setPhaseElapsed(pe => pe + 1);
+        setTrackDist(d => d + 0.00303);
+      }, 1000);
+    } else if (timerRef.current) {
+      clearInterval(timerRef.current);
+    }
+    return () => { if (timerRef.current) clearInterval(timerRef.current); };
+  }, [tracking]);
+
+  const fmtTime = (totalSec: number) => {
+    const h = Math.floor(totalSec / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    const pad = (n: number) => n.toString().padStart(2, '0');
+    return h > 0 ? `${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+  };
+
+  const livePace = elapsed > 10 && trackDist > 0 ? (elapsed / 60) / trackDist : 0;
+  const fmtPace = (p: number) => {
+    if (p === 0) return '--:--';
+    const m = Math.floor(p);
+    const s = Math.round((p - m) * 60);
+    return `${m}:${s.toString().padStart(2, '0')}`;
+  };
+
+  const startTracking = () => {
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    setElapsed(0);
+    setPhaseElapsed(0);
+    setTrackDist(0);
+    setCurrentPhase(0);
+    setTracking(true);
+  };
+
+  const nextPhase = () => {
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    if (currentPhase < phases.length - 1) {
+      setCurrentPhase(cp => cp + 1);
+      setPhaseElapsed(0);
+    } else {
+      // Last phase → stop
+      stopTracking();
+    }
+  };
+
+  const stopTracking = () => {
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+    setTracking(false);
+    setIsCanceled(false);
+    setShowRegisterModal(true);
+  };
+
+  const confirmStopTracking = () => {
+    if (phases.length > 1 && currentPhase < phases.length - 1) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+      Alert.alert(
+        "Sesión Incompleta",
+        "Aún no has terminado todas las fases de tu entrenamiento. ¿Seguro que deseas detener y registrar la sesión ahora?",
+        [
+          { text: "Continuar Entrenando", style: "cancel" },
+          { text: "Sí, detener", style: "destructive", onPress: stopTracking }
+        ]
+      );
+    } else {
+      stopTracking();
+    }
+  };
+
+  const confirmCancelTracking = () => {
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+    Alert.alert(
+      "Cancelar Entrenamiento",
+      "¿Estás seguro de que deseas cancelar y abandonar esta sesión?",
+      [
+        { text: "Volver", style: "cancel" },
+        {
+          text: "Sí, cancelar",
+          style: "destructive",
+          onPress: () => {
+            setTracking(false);
+            setIsCanceled(true);
+            setCompletedTimes(false); // Force reason input
+            setShowRegisterModal(true);
+          }
+        }
+      ]
+    );
+  };
 
   const today = new Date();
   const todaySession = mockSessions.find(s => !s.completed);
@@ -86,7 +224,7 @@ export default function HomeScreen() {
               onPress={() => router.push('/(athlete)/notifications')}
               style={styles.notificationButton}
             >
-              <Ionicons name="notifications" size={24} color={Colors.primary} />
+              <Ionicons name="notifications" size={wp(6)} color={Colors.primary} />
               {unreadNotifications > 0 && (
                 <View style={styles.notificationBadge}>
                   <Text style={styles.notificationBadgeText}>{unreadNotifications}</Text>
@@ -97,7 +235,7 @@ export default function HomeScreen() {
         </Animated.View>
 
         {/* Today's Session Card */}
-        {todaySession && (
+        {todaySession && !sessionRegistered && (
           <Animated.View entering={FadeInDown.delay(100).duration(400)}>
             <Pressable onPress={() => setShowRegisterModal(true)}>
               <LinearGradient
@@ -113,7 +251,7 @@ export default function HomeScreen() {
                   ]}>
                     <Ionicons
                       name={getSessionTypeIcon(todaySession.type) as any}
-                      size={16}
+                      size={wp(4)}
                       color="#000"
                     />
                     <Text style={styles.typeBadgeText}>
@@ -134,12 +272,12 @@ export default function HomeScreen() {
                   <Chip
                     label={todaySession.duration}
                     small
-                    icon={<Ionicons name="time-outline" size={12} color={Colors.textSecondary} />}
+                    icon={<Ionicons name="time-outline" size={wp(3)} color={Colors.textSecondary} />}
                   />
                   <Chip
                     label={todaySession.distance}
                     small
-                    icon={<Ionicons name="navigate-outline" size={12} color={Colors.textSecondary} />}
+                    icon={<Ionicons name="navigate-outline" size={wp(3)} color={Colors.textSecondary} />}
                   />
                   <Chip
                     label={getIntensityLabel(todaySession.intensity)}
@@ -149,14 +287,48 @@ export default function HomeScreen() {
                 </View>
 
                 <GlassButton
-                  title="Registrar Sesión"
-                  onPress={() => setShowRegisterModal(true)}
-                  accentColor={Colors.primary}
-                  icon={<Ionicons name="pencil" size={18} color="#000" />}
+                  title="Empezar Sesión 🏃"
+                  onPress={startTracking}
+                  accentColor={Colors.success}
+                  icon={<Ionicons name="play" size={wp(4.5)} color="#000" />}
                   style={styles.registerButton}
                 />
+                <Pressable
+                  onPress={() => setShowRegisterModal(true)}
+                  style={{ alignSelf: 'center', paddingVertical: Spacing.sm }}
+                >
+                  <Text style={{ color: Colors.textSecondary, fontSize: Typography.sm }}>
+                    O registrar sin GPS →
+                  </Text>
+                </Pressable>
               </LinearGradient>
             </Pressable>
+          </Animated.View>
+        )}
+
+        {/* Session Registered Success */}
+        {sessionRegistered && todaySession && (
+          <Animated.View entering={FadeInDown.duration(400)}>
+            <LinearGradient
+              colors={['rgba(0, 255, 136, 0.15)', 'rgba(0, 255, 136, 0.03)']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.todayCard}
+            >
+              <View style={{ alignItems: 'center', gap: Spacing.md }}>
+                <Ionicons name="checkmark-circle" size={wp(12)} color={Colors.success} />
+                <Text style={[styles.sessionTitle, { textAlign: 'center' }]}>¡Sesión Registrada!</Text>
+                <Text style={[styles.sessionDescription, { textAlign: 'center' }]}>{todaySession.title}</Text>
+                {elapsed > 0 && (
+                  <View style={{ flexDirection: 'row', gap: Spacing.lg }}>
+                    <Text style={{ color: Colors.primary, fontSize: Typography.sm, fontWeight: Typography.semibold }}>⏱ {fmtTime(elapsed)}</Text>
+                    <Text style={{ color: Colors.primary, fontSize: Typography.sm, fontWeight: Typography.semibold }}>📍 {trackDist.toFixed(2)} km</Text>
+                    <Text style={{ color: Colors.primary, fontSize: Typography.sm, fontWeight: Typography.semibold }}>🏃 {fmtPace(livePace)}/km</Text>
+                  </View>
+                )}
+                {selectedRPE && <Text style={{ color: Colors.textSecondary, fontSize: Typography.sm }}>RPE: {selectedRPE} · {sensation === 'amazing' ? '🤩' : sensation === 'good' ? '😊' : sensation === 'normal' ? '😐' : sensation === 'bad' ? '😫' : '🤕'}</Text>}
+              </View>
+            </LinearGradient>
           </Animated.View>
         )}
 
@@ -220,94 +392,127 @@ export default function HomeScreen() {
               <View style={styles.modalHandle} />
 
               <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: Spacing.xl }}>
-                <Text style={styles.modalTitle}>Registrar Sesión</Text>
+                <Text style={styles.modalTitle}>
+                  {isCanceled ? 'Entrenamiento Cancelado' : 'Registrar Sesión'}
+                </Text>
                 <Text style={styles.modalSubtitle}>
                   {todaySession?.title} · {format(today, "EEE d MMM", { locale: es })}
                 </Text>
 
-                {/* RPE Section */}
-                <View style={styles.formSection}>
-                  <Text style={styles.formLabel}>¿Qué tan duro fue? (RPE)</Text>
-                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.rpeRow}>
-                    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => (
-                      <Pressable
-                        key={num}
-                        style={[
-                          styles.rpeButton,
-                          // using a local un-mapped state just for demo purposes if RPE state is added later, or keeping logic simple
-                          num === 7 && styles.rpeButtonSelected
-                        ]}
-                        onPress={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)}
-                      >
-                        <Text style={[
-                          styles.rpeButtonText,
-                          num === 7 && styles.rpeButtonTextSelected
-                        ]}>{num}</Text>
-                      </Pressable>
-                    ))}
-                  </ScrollView>
-                </View>
+                {/* Tracked stats if they used GPS */}
+                {elapsed > 0 && (
+                  <View style={styles.trackedStatsRow}>
+                    <View style={styles.trackedStatBox}>
+                      <Ionicons name="time" size={wp(4)} color={Colors.primary} />
+                      <Text style={styles.trackedStatVal}>{fmtTime(elapsed)}</Text>
+                      <Text style={styles.trackedStatLbl}>Tiempo</Text>
+                    </View>
+                    <View style={styles.trackedStatBox}>
+                      <Ionicons name="navigate" size={wp(4)} color={Colors.primary} />
+                      <Text style={styles.trackedStatVal}>{trackDist.toFixed(2)} km</Text>
+                      <Text style={styles.trackedStatLbl}>Distancia</Text>
+                    </View>
+                    <View style={styles.trackedStatBox}>
+                      <Ionicons name="speedometer" size={wp(4)} color={Colors.primary} />
+                      <Text style={styles.trackedStatVal}>{fmtPace(livePace)}</Text>
+                      <Text style={styles.trackedStatLbl}>Ritmo/km</Text>
+                    </View>
+                  </View>
+                )}
 
-                {/* Sensations Section */}
-                <View style={styles.formSection}>
-                  <Text style={styles.formLabel}>¿Cómo te sentiste?</Text>
-                  <View style={styles.sensationsRow}>
-                    {[
-                      { id: 'amazing', emoji: '🤩', label: 'Increíble' },
-                      { id: 'good', emoji: '😊', label: 'Bien' },
-                      { id: 'normal', emoji: '😐', label: 'Normal' },
-                      { id: 'bad', emoji: '😫', label: 'Mal' },
-                      { id: 'terrible', emoji: '🤕', label: 'Terrible' }
-                    ].map((item) => (
+                {/* RPE Section - hidden if canceled */}
+                {!isCanceled && (
+                  <View style={styles.formSection}>
+                    <Text style={styles.formLabel}>¿Qué tan duro fue? (RPE)</Text>
+                    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.rpeRow}>
+                      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => (
+                        <Pressable
+                          key={num}
+                          style={[
+                            styles.rpeButton,
+                            selectedRPE === num && styles.rpeButtonSelected
+                          ]}
+                          onPress={() => {
+                            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                            setSelectedRPE(num);
+                          }}
+                        >
+                          <Text style={[
+                            styles.rpeButtonText,
+                            selectedRPE === num && styles.rpeButtonTextSelected
+                          ]}>{num}</Text>
+                        </Pressable>
+                      ))}
+                    </ScrollView>
+                  </View>
+                )}
+
+                {/* Sensations Section - hidden if canceled */}
+                {!isCanceled && (
+                  <View style={styles.formSection}>
+                    <Text style={styles.formLabel}>¿Cómo te sentiste?</Text>
+                    <View style={styles.sensationsRow}>
+                      {[
+                        { id: 'amazing', emoji: '🤩', label: 'Increíble' },
+                        { id: 'good', emoji: '😊', label: 'Bien' },
+                        { id: 'normal', emoji: '😐', label: 'Normal' },
+                        { id: 'bad', emoji: '😫', label: 'Mal' },
+                        { id: 'terrible', emoji: '🤕', label: 'Terrible' }
+                      ].map((item) => (
+                        <Pressable
+                          key={item.id}
+                          style={[styles.sensationBtn, sensation === item.id && styles.sensationBtnActive]}
+                          onPress={() => {
+                            Haptics.selectionAsync();
+                            setSensation(item.id as any);
+                          }}
+                        >
+                          <Text style={styles.sensationEmoji}>{item.emoji}</Text>
+                          <Text style={[styles.sensationLabel, sensation === item.id && styles.sensationLabelActive]}>{item.label}</Text>
+                        </Pressable>
+                      ))}
+                    </View>
+                  </View>
+                )}
+
+                {/* Times Compliance Section - hidden if canceled */}
+                {!isCanceled && (
+                  <View style={styles.formSection}>
+                    <Text style={styles.formLabel}>¿Pudiste cumplir con los tiempos pautados?</Text>
+                    <View style={{ flexDirection: 'row', gap: Spacing.sm }}>
                       <Pressable
-                        key={item.id}
-                        style={[styles.sensationBtn, sensation === item.id && styles.sensationBtnActive]}
+                        style={[styles.toggleBtn, completedTimes === true && styles.toggleBtnActive]}
                         onPress={() => {
                           Haptics.selectionAsync();
-                          setSensation(item.id as any);
+                          setCompletedTimes(true);
                         }}
                       >
-                        <Text style={styles.sensationEmoji}>{item.emoji}</Text>
-                        <Text style={[styles.sensationLabel, sensation === item.id && styles.sensationLabelActive]}>{item.label}</Text>
+                        <Ionicons name="checkmark-circle-outline" size={wp(5)} color={completedTimes === true ? Colors.primary : Colors.textMuted} />
+                        <Text style={[styles.toggleBtnText, completedTimes === true && { color: Colors.primary }]}>Sí, los cumplí</Text>
                       </Pressable>
-                    ))}
+                      <Pressable
+                        style={[styles.toggleBtn, completedTimes === false && styles.toggleBtnActiveError]}
+                        onPress={() => {
+                          Haptics.selectionAsync();
+                          setCompletedTimes(false);
+                        }}
+                      >
+                        <Ionicons name="close-circle-outline" size={wp(5)} color={completedTimes === false ? Colors.error : Colors.textMuted} />
+                        <Text style={[styles.toggleBtnText, completedTimes === false && { color: Colors.error }]}>No los cumplí</Text>
+                      </Pressable>
+                    </View>
                   </View>
-                </View>
+                )}
 
-                {/* Times Compliance Section */}
-                <View style={styles.formSection}>
-                  <Text style={styles.formLabel}>¿Pudiste cumplir con los tiempos pautados?</Text>
-                  <View style={{ flexDirection: 'row', gap: Spacing.sm }}>
-                    <Pressable
-                      style={[styles.toggleBtn, completedTimes === true && styles.toggleBtnActive]}
-                      onPress={() => {
-                        Haptics.selectionAsync();
-                        setCompletedTimes(true);
-                      }}
-                    >
-                      <Ionicons name="checkmark-circle-outline" size={20} color={completedTimes === true ? Colors.primary : Colors.textMuted} />
-                      <Text style={[styles.toggleBtnText, completedTimes === true && { color: Colors.primary }]}>Sí, los cumplí</Text>
-                    </Pressable>
-                    <Pressable
-                      style={[styles.toggleBtn, completedTimes === false && styles.toggleBtnActiveError]}
-                      onPress={() => {
-                        Haptics.selectionAsync();
-                        setCompletedTimes(false);
-                      }}
-                    >
-                      <Ionicons name="close-circle-outline" size={20} color={completedTimes === false ? Colors.error : Colors.textMuted} />
-                      <Text style={[styles.toggleBtnText, completedTimes === false && { color: Colors.error }]}>No los cumplí</Text>
-                    </Pressable>
-                  </View>
-                </View>
-
-                {/* Reason Input (only if didn't complete) */}
-                {completedTimes === false && (
+                {/* Reason Input (only if didn't complete OR if canceled) */}
+                {(completedTimes === false || isCanceled) && (
                   <Animated.View entering={FadeInDown.duration(300)} style={styles.formSection}>
-                    <Text style={styles.formLabel}>¿Qué pasó? Cuéntale a tu entrenador</Text>
+                    <Text style={[styles.formLabel, isCanceled && { color: Colors.error }]}>
+                      {isCanceled ? 'Motivo de cancelación (Requerido)' : '¿Qué pasó? Cuéntale a tu entrenador'}
+                    </Text>
                     <TextInput
-                      style={styles.reasonInput}
-                      placeholder="Me faltó aire al final, sentí una molestia..."
+                      style={[styles.reasonInput, isCanceled && { borderColor: 'rgba(255,59,48,0.3)' }]}
+                      placeholder={isCanceled ? "Ej. Sentí un dolor agudo, empezó a llover fuerte..." : "Me faltó aire al final, sentí una molestia..."}
                       placeholderTextColor={Colors.textMuted}
                       multiline
                       numberOfLines={3}
@@ -327,36 +532,136 @@ export default function HomeScreen() {
                       setHasPhoto(!hasPhoto); // Mock toggle
                     }}
                   >
-                    <Ionicons name={hasPhoto ? "image" : "cloud-upload-outline"} size={24} color={hasPhoto ? Colors.primary : Colors.textMuted} />
+                    <Ionicons name={hasPhoto ? "image" : "cloud-upload-outline"} size={wp(6)} color={hasPhoto ? Colors.primary : Colors.textMuted} />
                     <Text style={[styles.uploadBtnText, hasPhoto && { color: Colors.primary }]}>
                       {hasPhoto ? "Captura agregada (Toca para quitar)" : "Subir captura de tu reloj o Strava"}
                     </Text>
                   </Pressable>
                 </View>
 
+                {/* General Note */}
+                <View style={styles.formSection}>
+                  <Text style={styles.formLabel}>Nota para tu coach (opcional)</Text>
+                  <TextInput
+                    style={styles.reasonInput}
+                    placeholder="¿Cómo fueron los intervalos? ¿Alguna molestia?"
+                    placeholderTextColor={Colors.textMuted}
+                    multiline
+                    numberOfLines={3}
+                    value={athleteNote}
+                    onChangeText={setAthleteNote}
+                  />
+                </View>
+
               </ScrollView>
 
               <View style={styles.modalFooter}>
                 <GlassButton
-                  title="Guardar Registro"
+                  title={isCanceled ? "Guardar Cancelación" : "Completar Sesión ✓"}
                   onPress={() => {
                     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-                    // Reset state logic
-                    setSensation(null);
-                    setCompletedTimes(null);
-                    setReason('');
-                    setHasPhoto(false);
+                    setSessionRegistered(true);
                     setShowRegisterModal(false);
                   }}
-                  accentColor={Colors.primary}
-                  icon={<Ionicons name="checkmark" size={20} color="#000" />}
+                  disabled={isCanceled ? reason.trim().length === 0 : (!selectedRPE || !sensation)}
+                  accentColor={isCanceled ? Colors.error : Colors.primary}
+                  icon={<Ionicons name={isCanceled ? "close-circle" : "checkmark"} size={wp(5)} color="#000" />}
                 />
               </View>
             </Pressable>
           </Pressable>
         </KeyboardAvoidingView>
       </Modal>
-    </SafeAreaView>
+
+      {/* ═══ GPS TRACKING MODAL ═══ */}
+      <Modal visible={tracking} animationType="slide" transparent={false}>
+        <SafeAreaView style={styles.trackContainer} edges={['top', 'bottom']}>
+          {/* Header */}
+          <View style={styles.trackHeader}>
+            <View style={styles.trackLive}>
+              <View style={styles.trackLiveDot} />
+              <Text style={styles.trackLiveTxt}>EN VIVO</Text>
+            </View>
+            <Text style={styles.trackSessionName} numberOfLines={1}>{todaySession?.title}</Text>
+          </View>
+
+          {/* Phase Progress Bar */}
+          {phases.length > 1 && (
+            <View style={styles.phaseBar}>
+              {phases.map((ph, i) => (
+                <View key={i} style={[styles.phaseSegment, { flex: 1, backgroundColor: i < currentPhase ? ph.color : i === currentPhase ? `${ph.color}80` : 'rgba(255,255,255,0.08)' }]} />
+              ))}
+            </View>
+          )}
+
+          {/* Current Phase Indicator */}
+          {phases.length > 0 && phases[currentPhase] && (
+            <View style={[styles.phaseCard, { borderColor: `${phases[currentPhase].color}40` }]}>
+              <View style={[styles.phaseIconCircle, { backgroundColor: `${phases[currentPhase].color}20` }]}>
+                <Ionicons name={phases[currentPhase].icon as any} size={wp(7)} color={phases[currentPhase].color} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.phaseLabel}>FASE ACTUAL</Text>
+                <Text style={[styles.phaseName, { color: phases[currentPhase].color }]}>{phases[currentPhase].name}</Text>
+              </View>
+              <View style={{ alignItems: 'center' }}>
+                <Text style={styles.phaseTimer}>{fmtTime(phaseElapsed)}</Text>
+                <Text style={styles.phaseTimerLabel}>en fase</Text>
+              </View>
+            </View>
+          )}
+
+          {/* Metrics */}
+          <View style={styles.trackMetrics}>
+            <View style={styles.trackMetricItem}>
+              <Text style={styles.trackMetricLabel}>TOTAL</Text>
+              <Text style={styles.trackMetricBig}>{fmtTime(elapsed)}</Text>
+            </View>
+            <View style={styles.trackMetricDivider} />
+            <View style={styles.trackMetricItem}>
+              <Text style={styles.trackMetricLabel}>DIST</Text>
+              <Text style={styles.trackMetricBig}>{trackDist.toFixed(2)}</Text>
+              <Text style={styles.trackMetricUnit}>km</Text>
+            </View>
+            <View style={styles.trackMetricDivider} />
+            <View style={styles.trackMetricItem}>
+              <Text style={styles.trackMetricLabel}>RITMO</Text>
+              <Text style={styles.trackMetricBig}>{fmtPace(livePace)}</Text>
+              <Text style={styles.trackMetricUnit}>/km</Text>
+            </View>
+          </View>
+
+          {/* Zone Reminder */}
+          {todaySession && (
+            <View style={styles.trackZoneReminder}>
+              <Text style={styles.trackZoneHint}>Meta: {todaySession.zone} · {todaySession.distance} · {todaySession.duration}</Text>
+            </View>
+          )}
+
+          {/* Controls */}
+          <View style={styles.trackControls}>
+            {phases.length > 1 && currentPhase < phases.length - 1 && (
+              <Pressable style={styles.nextPhaseBtn} onPress={nextPhase}>
+                <Ionicons name="play-forward" size={wp(6)} color="#000" />
+                <Text style={styles.nextPhaseTxt}>Siguiente Fase</Text>
+              </Pressable>
+            )}
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: wp(8) }}>
+              <Pressable style={styles.stopBtn} onPress={confirmStopTracking}>
+                <Ionicons name="stop" size={wp(8)} color="#fff" />
+              </Pressable>
+            </View>
+            <Text style={styles.stopLabel}>{phases.length > 1 && currentPhase === phases.length - 1 ? 'Finalizar Sesión' : 'Detener y Registrar'}</Text>
+
+            <Pressable style={{ marginTop: hp(2) }} onPress={confirmCancelTracking}>
+              <Text style={{ color: Colors.error, fontSize: Typography.sm, fontWeight: Typography.medium, textDecorationLine: 'underline' }}>
+                Cancelar Entrenamiento
+              </Text>
+            </Pressable>
+          </View>
+        </SafeAreaView>
+      </Modal>
+    </SafeAreaView >
   );
 }
 
@@ -370,7 +675,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     padding: Spacing.lg,
-    paddingBottom: 120,
+    paddingBottom: hp(14),
   },
   header: {
     flexDirection: 'row',
@@ -387,7 +692,7 @@ const styles = StyleSheet.create({
     fontSize: Typography.xxl,
     fontWeight: Typography.bold,
     color: Colors.textPrimary,
-    marginTop: 4,
+    marginTop: hp(0.5),
   },
   headerRight: {
     flexDirection: 'row',
@@ -403,17 +708,17 @@ const styles = StyleSheet.create({
   },
   notificationBadge: {
     position: 'absolute',
-    top: 4,
-    right: 4,
+    top: hp(0.5),
+    right: wp(1),
     backgroundColor: Colors.error,
-    width: 18,
-    height: 18,
-    borderRadius: 9,
+    width: wp(4.5),
+    height: wp(4.5),
+    borderRadius: wp(2.25),
     alignItems: 'center',
     justifyContent: 'center',
   },
   notificationBadgeText: {
-    fontSize: 10,
+    fontSize: RFValue(10),
     fontWeight: Typography.bold,
     color: '#fff',
   },
@@ -511,9 +816,9 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
   },
   upcomingDot: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
+    width: wp(3),
+    height: wp(3),
+    borderRadius: wp(1.5),
   },
   upcomingInfo: {
     flex: 1,
@@ -546,10 +851,10 @@ const styles = StyleSheet.create({
     maxHeight: '90%',
   },
   modalHandle: {
-    width: 40,
-    height: 4,
+    width: wp(10),
+    height: wp(1),
     backgroundColor: Colors.border,
-    borderRadius: 2,
+    borderRadius: wp(0.5),
     alignSelf: 'center',
     marginBottom: Spacing.xl,
   },
@@ -579,9 +884,9 @@ const styles = StyleSheet.create({
     paddingRight: Spacing.lg,
   },
   rpeButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: wp(11),
+    height: wp(11),
+    borderRadius: wp(5.5),
     backgroundColor: 'rgba(255, 255, 255, 0.05)',
     alignItems: 'center',
     justifyContent: 'center',
@@ -618,11 +923,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   sensationEmoji: {
-    fontSize: 24,
+    fontSize: RFValue(24),
     marginBottom: Spacing.xs,
   },
   sensationLabel: {
-    fontSize: 10,
+    fontSize: RFValue(10),
     color: Colors.textMuted,
     textAlign: 'center',
   },
@@ -691,5 +996,48 @@ const styles = StyleSheet.create({
     paddingTop: Spacing.md,
     borderTopWidth: 1,
     borderTopColor: Colors.border,
-  }
+  },
+
+  // Tracked stats in registration modal
+  trackedStatsRow: { flexDirection: 'row', gap: Spacing.sm, marginBottom: Spacing.lg },
+  trackedStatBox: { flex: 1, alignItems: 'center', paddingVertical: Spacing.md, borderRadius: BorderRadius.lg, backgroundColor: 'rgba(0,255,236,0.06)', borderWidth: 1, borderColor: 'rgba(0,255,236,0.15)', gap: Spacing.xs },
+  trackedStatVal: { fontSize: Typography.lg, fontWeight: Typography.bold, color: Colors.primary },
+  trackedStatLbl: { fontSize: RFValue(9), color: Colors.textMuted },
+
+  // GPS Tracking
+  trackContainer: { flex: 1, backgroundColor: '#000' },
+  trackHeader: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, paddingHorizontal: wp(5), paddingVertical: hp(1.5) },
+  trackLive: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, paddingHorizontal: wp(3), paddingVertical: hp(0.5), borderRadius: BorderRadius.full, backgroundColor: 'rgba(255,59,48,0.2)' },
+  trackLiveDot: { width: wp(2), height: wp(2), borderRadius: wp(1), backgroundColor: Colors.error },
+  trackLiveTxt: { fontSize: RFValue(10), fontWeight: Typography.bold, color: Colors.error },
+  trackSessionName: { fontSize: Typography.md, fontWeight: Typography.semibold, color: Colors.textPrimary, flex: 1 },
+
+  // Phase bar
+  phaseBar: { flexDirection: 'row', gap: 2, paddingHorizontal: wp(5), marginBottom: hp(1.5) },
+  phaseSegment: { height: hp(0.5), borderRadius: hp(0.25) },
+
+  // Phase Card
+  phaseCard: { flexDirection: 'row', alignItems: 'center', marginHorizontal: wp(5), marginBottom: hp(1.5), padding: wp(4), borderRadius: BorderRadius.xl, backgroundColor: 'rgba(255,255,255,0.04)', borderWidth: 1, gap: wp(3) },
+  phaseIconCircle: { width: wp(14), height: wp(14), borderRadius: wp(7), alignItems: 'center', justifyContent: 'center' },
+  phaseLabel: { fontSize: RFValue(9), color: Colors.textMuted, fontWeight: Typography.semibold, letterSpacing: 1, marginBottom: 2 },
+  phaseName: { fontSize: Typography.lg, fontWeight: Typography.bold },
+  phaseTimer: { fontSize: Typography.xl, fontWeight: Typography.bold, color: Colors.textPrimary },
+  phaseTimerLabel: { fontSize: RFValue(9), color: Colors.textMuted },
+
+  trackMetrics: { flexDirection: 'row', paddingHorizontal: wp(5), paddingVertical: hp(2), backgroundColor: 'rgba(255,255,255,0.03)', marginHorizontal: wp(5), borderRadius: BorderRadius.xl },
+  trackMetricItem: { flex: 1, alignItems: 'center' },
+  trackMetricLabel: { fontSize: RFValue(9), fontWeight: Typography.semibold, color: Colors.textMuted, marginBottom: hp(0.5), letterSpacing: 1 },
+  trackMetricBig: { fontSize: RFValue(24), fontWeight: Typography.bold, color: Colors.textPrimary },
+  trackMetricUnit: { fontSize: Typography.sm, color: Colors.textMuted },
+  trackMetricDivider: { width: 1, backgroundColor: Colors.border, marginVertical: hp(0.5) },
+
+  trackZoneReminder: { alignItems: 'center', paddingVertical: hp(1) },
+  trackZoneHint: { fontSize: Typography.sm, color: Colors.textTertiary },
+
+  nextPhaseBtn: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, backgroundColor: Colors.primary, paddingHorizontal: wp(6), paddingVertical: hp(1.5), borderRadius: BorderRadius.full, marginBottom: hp(1.5) },
+  nextPhaseTxt: { fontSize: Typography.md, fontWeight: Typography.bold, color: '#000' },
+
+  trackControls: { alignItems: 'center', paddingBottom: hp(3), gap: hp(1) },
+  stopBtn: { width: wp(16), height: wp(16), borderRadius: wp(8), backgroundColor: Colors.error, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: 'rgba(255,255,255,0.2)' },
+  stopLabel: { fontSize: Typography.sm, color: Colors.textMuted },
 });

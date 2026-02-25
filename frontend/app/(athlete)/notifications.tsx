@@ -7,6 +7,7 @@ import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { Colors, Spacing, BorderRadius, Typography } from '../../constants/theme';
 import { GlassCard } from '../../components/ui';
 import { mockNotifications } from '../../constants/mockData';
+import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
 
 export default function NotificationsScreen() {
   const getNotificationConfig = (type: string) => {
@@ -29,7 +30,7 @@ export default function NotificationsScreen() {
       {/* Header */}
       <Animated.View entering={FadeIn.duration(400)} style={styles.header}>
         <Pressable onPress={() => router.back()} style={styles.backButton}>
-          <Ionicons name="chevron-back" size={28} color={Colors.textPrimary} />
+          <Ionicons name="chevron-back" size={wp(7)} color={Colors.textPrimary} />
         </Pressable>
         <Text style={styles.headerTitle}>Notificaciones</Text>
         <View style={styles.badgeContainer}>
@@ -66,7 +67,7 @@ export default function NotificationsScreen() {
                   ]}>
                     <Ionicons 
                       name={config.icon as any} 
-                      size={24} 
+                      size={wp(6)} 
                       color={config.color} 
                     />
                   </View>
@@ -132,7 +133,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     padding: Spacing.lg,
-    paddingBottom: 40,
+    paddingBottom: hp(5),
   },
   notificationCard: {
     marginBottom: Spacing.md,
@@ -145,8 +146,8 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
   },
   notificationIcon: {
-    width: 48,
-    height: 48,
+    width: wp(12),
+    height: wp(12),
     borderRadius: BorderRadius.md,
     alignItems: 'center',
     justifyContent: 'center',
@@ -166,9 +167,9 @@ const styles = StyleSheet.create({
     color: Colors.textPrimary,
   },
   unreadDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
+    width: wp(2),
+    height: wp(2),
+    borderRadius: wp(1),
     backgroundColor: Colors.primary,
   },
   notificationMessage: {

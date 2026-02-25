@@ -8,6 +8,7 @@ import { es } from 'date-fns/locale';
 import { Colors, Spacing, BorderRadius, Typography } from '../../constants/theme';
 import { GlassCard, Chip } from '../../components/ui';
 import { mockSessions } from '../../constants/mockData';
+import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
 
 export default function HistoryScreen() {
   const completedSessions = mockSessions.filter(s => s.completed).reverse();
@@ -101,11 +102,11 @@ export default function HistoryScreen() {
 
                 <View style={styles.statsRow}>
                   <View style={styles.statItem}>
-                    <Ionicons name="time-outline" size={16} color={Colors.textMuted} />
+                    <Ionicons name="time-outline" size={wp(4)} color={Colors.textMuted} />
                     <Text style={styles.statText}>{session.actualTime || session.duration}</Text>
                   </View>
                   <View style={styles.statItem}>
-                    <Ionicons name="navigate-outline" size={16} color={Colors.textMuted} />
+                    <Ionicons name="navigate-outline" size={wp(4)} color={Colors.textMuted} />
                     <Text style={styles.statText}>{session.actualDistance || session.distance}</Text>
                   </View>
                 </View>
@@ -122,7 +123,7 @@ export default function HistoryScreen() {
 
         {completedSessions.length === 0 && (
           <View style={styles.emptyState}>
-            <Ionicons name="time-outline" size={48} color={Colors.textMuted} />
+            <Ionicons name="time-outline" size={wp(12)} color={Colors.textMuted} />
             <Text style={styles.emptyText}>Aún no hay sesiones completadas</Text>
           </View>
         )}
@@ -166,25 +167,25 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     padding: Spacing.lg,
-    paddingBottom: 120,
+    paddingBottom: hp(15),
   },
   timelineItem: {
     flexDirection: 'row',
     marginBottom: Spacing.md,
   },
   timelineLine: {
-    width: 24,
+    width: wp(6),
     alignItems: 'center',
     marginRight: Spacing.md,
   },
   timelineDot: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
+    width: wp(3),
+    height: wp(3),
+    borderRadius: wp(1.5),
   },
   timelineConnector: {
     flex: 1,
-    width: 2,
+    width: wp(0.5),
     backgroundColor: Colors.border,
     marginVertical: 4,
   },
