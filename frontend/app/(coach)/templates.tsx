@@ -347,7 +347,7 @@ const styles = StyleSheet.create({
   moreText: { fontSize: Typography.xs, color: Colors.textMuted },
 
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0, 0, 0, 0.7)', justifyContent: 'flex-end' },
-  modalContent: { backgroundColor: 'rgba(30, 30, 40, 0.98)', borderTopLeftRadius: BorderRadius.xxl, borderTopRightRadius: BorderRadius.xxl, paddingTop: Spacing.md, maxHeight: '85%', minHeight: '60%' },
+  modalContent: { backgroundColor: 'rgba(30, 30, 40, 0.98)', borderTopLeftRadius: BorderRadius.xxl, borderTopRightRadius: BorderRadius.xxl, paddingTop: Spacing.md, maxHeight: hp(85), minHeight: hp(50) },
   modalHandle: { width: wp(10), height: wp(1), backgroundColor: Colors.textMuted, borderRadius: wp(0.5), alignSelf: 'center', marginBottom: Spacing.lg },
 
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: Spacing.lg, marginBottom: Spacing.lg },

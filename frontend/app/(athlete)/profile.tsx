@@ -126,9 +126,30 @@ export default function ProfileScreen() {
                     </View>
                 </Animated.View>
 
+                {/* Quick Actions */}
+                <Animated.View entering={FadeInDown.delay(450).duration(400)}>
+                    <Text style={styles.subHeading}>Accesos Rápidos</Text>
+                    <View style={styles.quickActions}>
+                        <Pressable style={styles.quickActionBtn} onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); router.push('/(athlete)/races'); }}>
+                            <View style={[styles.quickActionIcon, { backgroundColor: 'rgba(255,204,0,0.15)' }]}>
+                                <Ionicons name="trophy-outline" size={wp(5.5)} color={Colors.warning} />
+                            </View>
+                            <Text style={styles.quickActionText}>Calendario Carreras</Text>
+                            <Ionicons name="chevron-forward" size={wp(4)} color={Colors.textMuted} />
+                        </Pressable>
+                        <Pressable style={styles.quickActionBtn} onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); router.push('/(athlete)/integrations'); }}>
+                            <View style={[styles.quickActionIcon, { backgroundColor: 'rgba(252,76,2,0.15)' }]}>
+                                <Ionicons name="link-outline" size={wp(5.5)} color="#FC4C02" />
+                            </View>
+                            <Text style={styles.quickActionText}>Strava / Garmin</Text>
+                            <Ionicons name="chevron-forward" size={wp(4)} color={Colors.textMuted} />
+                        </Pressable>
+                    </View>
+                </Animated.View>
+
                 {/* Upcoming Enrolled Races */}
                 {currentAthlete.enrolledRaces && currentAthlete.enrolledRaces.length > 0 && (
-                    <Animated.View entering={FadeInDown.delay(450).duration(400)}>
+                    <Animated.View entering={FadeInDown.delay(500).duration(400)}>
                         <Text style={styles.subHeading}>Próximas Carreras Inscritas</Text>
                         {currentAthlete.enrolledRaces.map((race) => (
                             <GlassCard key={race.id} style={styles.card}>
@@ -147,7 +168,7 @@ export default function ProfileScreen() {
                 )}
 
                 {/* Logout Button (Bottom) */}
-                <Animated.View entering={FadeInDown.delay(500).duration(400)} style={styles.logoutContainer}>
+                <Animated.View entering={FadeInDown.delay(550).duration(400)} style={styles.logoutContainer}>
                     <GlassButton
                         title="Cerrar Sesión"
                         onPress={handleLogout}
@@ -271,6 +292,33 @@ const styles = StyleSheet.create({
         fontSize: Typography.lg,
         fontWeight: Typography.bold,
         color: Colors.primary,
+    },
+    quickActions: {
+        gap: Spacing.sm,
+        marginBottom: Spacing.md,
+    },
+    quickActionBtn: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: 'rgba(255,255,255,0.03)',
+        borderRadius: BorderRadius.lg,
+        borderWidth: 1,
+        borderColor: Colors.border,
+        padding: Spacing.md,
+        gap: Spacing.md,
+    },
+    quickActionIcon: {
+        width: wp(10),
+        height: wp(10),
+        borderRadius: BorderRadius.md,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    quickActionText: {
+        flex: 1,
+        fontSize: Typography.md,
+        fontWeight: Typography.medium,
+        color: Colors.textPrimary,
     },
     logoutContainer: {
         marginTop: Spacing.xxl,

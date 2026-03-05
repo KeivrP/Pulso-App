@@ -708,7 +708,7 @@ const st = StyleSheet.create({
 
   // ═══ CHAT MODAL ═══
   chatOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.85)', justifyContent: 'flex-end' },
-  chatContainer: { height: '85%', backgroundColor: '#0a0a0f', borderTopLeftRadius: BorderRadius.xl, borderTopRightRadius: BorderRadius.xl, overflow: 'hidden' },
+  chatContainer: { height: hp(85), backgroundColor: '#0a0a0f', borderTopLeftRadius: BorderRadius.xl, borderTopRightRadius: BorderRadius.xl, overflow: 'hidden' },
   chatHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: Spacing.md, borderBottomWidth: 1, borderBottomColor: Colors.border, backgroundColor: 'rgba(255,255,255,0.02)' },
   chatHeaderInfo: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   chatHeaderName: { fontSize: Typography.md, fontWeight: Typography.semibold, color: Colors.textPrimary },

@@ -848,8 +848,9 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: BorderRadius.xxl,
     borderTopRightRadius: BorderRadius.xxl,
     padding: Spacing.xl,
-    paddingBottom: Platform.OS === 'ios' ? 40 : Spacing.xl,
-    maxHeight: '90%',
+    paddingBottom: Platform.OS === 'ios' ? 40 : Spacing.lg,
+    maxHeight: hp(85),
+    minHeight: hp(50),
   },
   modalHandle: {
     width: wp(10),

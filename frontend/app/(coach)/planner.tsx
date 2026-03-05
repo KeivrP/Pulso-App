@@ -645,7 +645,7 @@ const st = StyleSheet.create({
 
   // Modal shared
   overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.7)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: 'rgba(30,30,40,0.98)', borderTopLeftRadius: BorderRadius.xxl, borderTopRightRadius: BorderRadius.xxl, paddingTop: Spacing.md, paddingHorizontal: Spacing.lg, paddingBottom: Spacing.xxl, maxHeight: '70%' },
+  sheet: { backgroundColor: 'rgba(30,30,40,0.98)', borderTopLeftRadius: BorderRadius.xxl, borderTopRightRadius: BorderRadius.xxl, paddingTop: Spacing.md, paddingHorizontal: Spacing.lg, paddingBottom: Spacing.xxl, maxHeight: hp(75), minHeight: hp(40) },
   handle: { width: wp(10), height: wp(1), backgroundColor: Colors.textMuted, borderRadius: wp(0.5), alignSelf: 'center', marginBottom: Spacing.lg },
   sheetTitle: { fontSize: Typography.xl, fontWeight: Typography.bold, color: Colors.textPrimary, marginBottom: Spacing.md },
 
@@ -657,7 +657,7 @@ const st = StyleSheet.create({
   athMeta: { fontSize: Typography.sm, color: Colors.textTertiary },
 
   // Add Session Modal
-  addSheet: { backgroundColor: 'rgba(12,12,18,0.98)', borderTopLeftRadius: BorderRadius.xxl, borderTopRightRadius: BorderRadius.xxl, paddingTop: Spacing.md, maxHeight: '93%', flex: 1 },
+  addSheet: { backgroundColor: 'rgba(12,12,18,0.98)', borderTopLeftRadius: BorderRadius.xxl, borderTopRightRadius: BorderRadius.xxl, paddingTop: Spacing.md, maxHeight: hp(92), minHeight: hp(60) },
   addHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', paddingHorizontal: Spacing.lg, marginBottom: Spacing.sm },
   addTitle: { fontSize: Typography.xl, fontWeight: Typography.bold, color: Colors.textPrimary },
   addSub: { fontSize: Typography.sm, color: Colors.textTertiary, marginTop: 2, textTransform: 'capitalize' },
